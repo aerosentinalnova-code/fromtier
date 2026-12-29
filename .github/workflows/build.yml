@@ -13,21 +13,33 @@ jobs:
           java-version: 25
       - shell: bash
         run: |
-          exec > >(tee build-log.txt) 2>&1
           unzip -q hydraseptics*.zip -d mod
           curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/26.4-67.0.8/forge-26.4-67.0.8-mdk.zip
           unzip -q mdk.zip -d w
           rm -rf w/src
           cp -r mod/src mod/build.gradle mod/settings.gradle mod/gradle.properties w/
           cd w && chmod +x gradlew && ./gradlew build
-      - if: failure()
+      - if: always()
         run: |
+          set +e
+          P=net.minecraft.client.renderer.entity
+          J=""
+          for f in $(find "$HOME/.gradle" w -name '*.jar'); do
+            unzip -l "$f" 2>/dev/null | grep -q 'client/renderer/entity/EntityRenderers.class' && J="$f" && break
+          done
+          {
+            echo "JAR=$J"
+            javap -p -s -cp "$J" $P.EntityRenderers | head -40
+            javap -p -c -cp "$J" $P.EntityRenderers | grep -E 'Registr' | head -30
+            javap -p -cp "$J" net.minecraft.core.registries.Registries | grep -i render
+            javap -p -cp "$J" net.minecraft.core.registries.BuiltInRegistries | grep -i render
+          } > diag.txt 2>&1
+          cp diag.txt /tmp/diag.txt
           git config user.name build-bot
           git config user.email build-bot@users.noreply.github.com
-          git add -f build-log.txt
-          git commit -m "Save build log"
-          git push
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mod-jar
-          path: w/build/libs/*.jar
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/diag.txt diag.txt
+          git add -f diag.txt
+          git commit -m "Save diagnostics"
+          git push origin HEAD:main
