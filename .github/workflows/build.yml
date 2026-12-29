@@ -34,3 +34,7 @@ jobs:
           git add -f build-log.txt
           git commit -m "Save build log"
           git push origin HEAD:main
+      - if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create build-${{ github.run_number }} w/build/libs/*.jar --title "Mod build ${{ github.run_number }}" --notes "Minecraft 1.20.1" --repo ${{ github.repository }}
