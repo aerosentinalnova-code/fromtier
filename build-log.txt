@@ -1,45 +1,236 @@
-name: build
-on: [push, workflow_dispatch]
-permissions:
-  contents: write
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 25
-      - shell: bash
-        run: |
-          unzip -q hydraseptics*.zip -d mod
-          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/26.4-67.0.8/forge-26.4-67.0.8-mdk.zip
-          unzip -q mdk.zip -d w
-          rm -rf w/src
-          cp -r mod/src mod/build.gradle mod/settings.gradle mod/gradle.properties w/
-          cd w && chmod +x gradlew && ./gradlew build
-      - if: always()
-        run: |
-          set +e
-          P=net.minecraft.client.renderer.entity
-          J=""
-          for f in $(find "$HOME/.gradle" w -name '*.jar'); do
-            unzip -l "$f" 2>/dev/null | grep -q 'client/renderer/entity/EntityRenderers.class' && J="$f" && break
-          done
-          {
-            echo "JAR=$J"
-            javap -p -s -cp "$J" $P.EntityRenderers | head -40
-            javap -p -c -cp "$J" $P.EntityRenderers | grep -E 'Registr' | head -30
-            javap -p -cp "$J" net.minecraft.core.registries.Registries | grep -i render
-            javap -p -cp "$J" net.minecraft.core.registries.BuiltInRegistries | grep -i render
-          } > diag.txt 2>&1
-          cp diag.txt /tmp/diag.txt
-          git config user.name build-bot
-          git config user.email build-bot@users.noreply.github.com
-          git fetch origin main
-          git reset --hard origin/main
-          cp /tmp/diag.txt diag.txt
-          git add -f diag.txt
-          git commit -m "Save diagnostics"
-          git push origin HEAD:main
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100  66079 100  66079   0      0 291.1k      0                              0100  66079 100  66079   0      0 291.0k      0                              0100  66079 100  66079   0      0 291.0k      0                              0
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.7.1-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%..............90%...............100%
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Minecraft Mavenizer 0.5.21 by Forge Development LLC
+  Output:             /home/runner/work/fromtier/fromtier/w/.gradle/mavenizer/repo
+  Output JSON:        /home/runner/work/fromtier/fromtier/w/.gradle/mavenizer/dependencies/default.json
+  Dependencies Only:  false
+  Cache:              /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches
+  JDK Cache:          /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches
+  Offline:            false
+  Cache Only:         false
+  Ignore Cache:       false
+  Mappings:           auto
+  Foreign Repos:      [https://repo.maven.apache.org/maven2/, https://maven.minecraftforge.net/, https://libraries.minecraft.net/]
+  GradleVariantHack:  true
+  Disable Gradle:     false
+  Stub Jars:          false
+
+Processing Minecraft dependency: net.minecraftforge:forge:26.4-67.0.8
+Using Mappings: official-26.4
+Processing Minecraft Forge (userdev): 26.4-67.0.8
+  Cache miss!
+  java.lang.Exception: Cache miss! Stacktrace for Information Only
+  	at net.minecraftforge.mcmaven.impl.Mavenizer.assertNotCacheOnly(Mavenizer.java:60)
+  	at net.minecraftforge.mcmaven.impl.cache.MavenCache.download(MavenCache.java:271)
+  	at net.minecraftforge.mcmaven.impl.cache.MavenCache.download(MavenCache.java:101)
+  	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.<init>(Patcher.java:94)
+  	at net.minecraftforge.mcmaven.impl.repo.forge.ForgeRepo.processV3(ForgeRepo.java:257)
+  	at net.minecraftforge.mcmaven.impl.repo.forge.ForgeRepo.process(ForgeRepo.java:144)
+  	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:240)
+  	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+  	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+  	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+  	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+Mappings Zip
+  srg2names[official-26.4][Empty]
+Mappings POM
+  pom[mappings_official]
+Client Extra
+  downloadLauncherManifest
+  downloadVersionJson[26.4]
+  download[26.4][client]
+  extra[client]
+Client Maven POM
+  pom[client-extra]
+Sources
+  download[26.4][server]
+  extractServer
+  stripServer
+  stripClient
+  merge
+  modifyAccess
+    Failed to provision JDK 8
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/forge"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/forge/bin/java
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/maven"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/maven/bin/java
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/minecraft_tasks"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/minecraft_tasks/bin/java
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/mcp"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/mcp/bin/java
+    Failed to find any Java installations from Disco cache
+    Failed to find cache file: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/packages.json
+    Downloading package list
+    Found 561 download candidates
+    Selected temurin: OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+    Failed to find cache file: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz.json
+    Failed to read package info from /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz.json
+    Downloading https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u514-b01/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+    Failed to download OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz from https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u514-b01/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+    java.net.http.HttpTimeoutException: request timed out
+    	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:921)
+    	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133)
+    	at net.minecraftforge.util.download.DownloadUtilsImpl.connect(DownloadUtilsImpl.java:55)
+    	at net.minecraftforge.util.download.DownloadUtils.downloadFile(DownloadUtils.java:94)
+    	at net.minecraftforge.java_provisioner.Disco.download(Disco.java:336)
+    	at net.minecraftforge.java_provisioner.Disco.extract(Disco.java:401)
+    	at net.minecraftforge.java_provisioner.DiscoLocator.provision(DiscoLocator.java:136)
+    	at net.minecraftforge.java_provisioner.api.JavaProvisioner.provision(JavaProvisioner.java:18)
+    	at net.minecraftforge.mcmaven.impl.cache.JDKCache.get(JDKCache.java:68)
+    	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.modifyAccess(Patcher.java:470)
+    	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.lambda$new$2(Patcher.java:144)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:145)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.tasks.RenameTask.execute(RenameTask.java:56)
+    	at net.minecraftforge.mcmaven.impl.repo.Repo$PendingArtifact.get(Repo.java:243)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.finalize(MinecraftMaven.java:408)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:241)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+    	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+    	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+    	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+    
+    Failed to download package: d41c4bfca20e3ee42421eea6e3a18435
+    net.minecraftforge.java_provisioner.api.JavaProvisionerException: Failed to provision Disco download: OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+    	at net.minecraftforge.java_provisioner.DiscoLocator.provision(DiscoLocator.java:138)
+    	at net.minecraftforge.java_provisioner.api.JavaProvisioner.provision(JavaProvisioner.java:18)
+    	at net.minecraftforge.mcmaven.impl.cache.JDKCache.get(JDKCache.java:68)
+    	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.modifyAccess(Patcher.java:470)
+    	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.lambda$new$2(Patcher.java:144)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:145)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.tasks.RenameTask.execute(RenameTask.java:56)
+    	at net.minecraftforge.mcmaven.impl.repo.Repo$PendingArtifact.get(Repo.java:243)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.finalize(MinecraftMaven.java:408)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:241)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+    	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+    	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+    	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+    The following errors were found trying to find existing JDKs:
+    Errors with locator: net.minecraftforge.java_provisioner.DiscoLocator net.minecraftforge.java_provisioner.DiscoLocator@445b295b
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/forge"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/forge/bin/java
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/maven"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/maven/bin/java
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/minecraft_tasks"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/minecraft_tasks/bin/java
+    Disco Cache: "/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/mcp"
+      Missing Executable: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/mcp/bin/java
+    Failed to find any Java installations from Disco cache
+    Failed to find cache file: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/packages.json
+    Downloading package list
+    Found 561 download candidates
+    Selected temurin: OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+    Failed to find cache file: /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz.json
+    Failed to read package info from /home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz.json
+    Downloading https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u514-b01/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+    Failed to download OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz from https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u514-b01/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+    java.net.http.HttpTimeoutException: request timed out
+    	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:921)
+    	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133)
+    	at net.minecraftforge.util.download.DownloadUtilsImpl.connect(DownloadUtilsImpl.java:55)
+    	at net.minecraftforge.util.download.DownloadUtils.downloadFile(DownloadUtils.java:94)
+    	at net.minecraftforge.java_provisioner.Disco.download(Disco.java:336)
+    	at net.minecraftforge.java_provisioner.Disco.extract(Disco.java:401)
+    	at net.minecraftforge.java_provisioner.DiscoLocator.provision(DiscoLocator.java:136)
+    	at net.minecraftforge.java_provisioner.api.JavaProvisioner.provision(JavaProvisioner.java:18)
+    	at net.minecraftforge.mcmaven.impl.cache.JDKCache.get(JDKCache.java:68)
+    	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.modifyAccess(Patcher.java:470)
+    	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.lambda$new$2(Patcher.java:144)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:145)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+    	at net.minecraftforge.mcmaven.impl.tasks.RenameTask.execute(RenameTask.java:56)
+    	at net.minecraftforge.mcmaven.impl.repo.Repo$PendingArtifact.get(Repo.java:243)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.finalize(MinecraftMaven.java:408)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:241)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+    	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+    	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+    	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+    
+    Failed to download package: d41c4bfca20e3ee42421eea6e3a18435
+    Errors with locator: net.minecraftforge.java_provisioner.GradleLocator net.minecraftforge.java_provisioner.GradleLocator@2e377400
+    Property: org.gradle.java.installations.fromEnv = null
+    Could not find org.gradle.java.installations.fromEnv in system properties
+    Property: org.gradle.java.installations.paths = null
+    Could not find org.gradle.java.installations.paths in system properties
+    Gradle Home JDKs: "/home/runner/.gradle/jdks" Does not exist
+    Failed to find any Java installations from Gradle paths and properties
+Exception in thread "main" net.minecraftforge.mcmaven.impl.util.Task$DependencyException: Failed to execute task `modifyAccess` which is required by task `remap[forge][official-26.4][javadoc][variants]->remap[forge][official-26.4][javadoc]->injectSources[forge]->patch[forge]->patch->decompile->remap[forge][official-26.4][javadoc]->injectSources[forge]->patch[forge]->patch->decompile->stripSides`
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:136)
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+	at net.minecraftforge.mcmaven.impl.tasks.RenameTask.execute(RenameTask.java:56)
+	at net.minecraftforge.mcmaven.impl.repo.Repo$PendingArtifact.get(Repo.java:243)
+	at net.minecraftforge.mcmaven.impl.MinecraftMaven.finalize(MinecraftMaven.java:408)
+	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:241)
+	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+Caused by: java.lang.RuntimeException: Failed to execute task `modifyAccess`
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:151)
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:131)
+	... 13 more
+Caused by: java.lang.IllegalStateException: Failed to find JDK for version 8
+	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.modifyAccess(Patcher.java:472)
+	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.lambda$new$2(Patcher.java:144)
+	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:145)
+	... 14 more
+Caused by: net.minecraftforge.java_provisioner.api.JavaProvisionerException: Failed to provision Disco download: OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+	at net.minecraftforge.java_provisioner.DiscoLocator.provision(DiscoLocator.java:138)
+	at net.minecraftforge.java_provisioner.api.JavaProvisioner.provision(JavaProvisioner.java:18)
+	at net.minecraftforge.mcmaven.impl.cache.JDKCache.get(JDKCache.java:68)
+	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.modifyAccess(Patcher.java:470)
+	... 16 more
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A problem occurred configuring root project 'hydraseptics'.
+> Process 'command '/usr/lib/jvm/temurin-25-jdk-amd64/bin/java'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 36s
